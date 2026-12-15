@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Signature v8-C">
+<meta name="theme-color" content="#0d131f">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>Atelier Signature v8-C · Enock Lasi'onkin Kasiam</title>
+<style>
+  :root {
+    --bg: #0b101b;
+    --card: #131c2e;
+    --card-border: #263552;
+    --gold: #e8c16d;
+    --gold-soft: rgba(232, 193, 109, 0.16);
+    --blue: #4da3ff;
+    --text: #f3f6fc;
+    --muted: #a6b4cc;
+    --ok: #3ad29f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 14px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.45;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  .hero {
+    background: linear-gradient(145deg, #132038, #0e1626);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--gold-soft);
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    margin-bottom: 8px;
+  }
+  h1 { margin: 0 0 6px 0; font-size: 20px; color: #ffffff; }
+  .sub { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 15px;
+    margin-bottom: 14px;
+  }
+  .panel h2 { margin: 0 0 10px 0; font-size: 16px; color: var(--gold); }
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  button {
+    min-height: 46px;
+    padding: 10px 13px;
+    border-radius: 11px;
+    border: 1px solid #32476e;
+    background: #1a2740;
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  button.active {
+    background: #1f4980;
+    border-color: var(--gold);
+    color: #ffffff;
+  }
+  button.gold {
+    background: linear-gradient(135deg, #d7ab4e, #b88728);
+    border-color: #f2cf7e;
+    color: #0b101b;
+    font-weight: 700;
+  }
+  .slider-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 11px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .slider-row input[type="range"] { flex: 1; min-width: 140px; height: 32px; }
+  .preview-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 860px) {
+    .preview-grid.dual { grid-template-columns: 1fr 1fr; }
+  }
+  .mail-box {
+    border-radius: 14px;
+    padding: 16px;
+    overflow-x: auto;
+    border: 1px solid #2e3d5c;
+    position: relative;
+  }
+  .mail-dark { background: #121212; color: #f1f3f4; }
+  .mail-light { background: #ffffff; color: #202124; }
+  .mail-tag {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+  .mail-dark .mail-tag { background: #263248; color: #9ecbff; }
+  .mail-light .mail-tag { background: #e8f0fe; color: #174ea6; }
+  .letter-body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+  .sig-stage {
+    position: relative;
+    display: inline-block;
+    transform-origin: top left;
+    transition: transform 0.18s ease;
+  }
+  .red-guide {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #ff3b3b;
+    box-shadow: 0 0 4px rgba(255, 59, 59, 0.9);
+    pointer-events: none;
+    z-index: 10;
+  }
+  .red-guide span {
+    position: absolute;
+    right: 0;
+    top: -16px;
+    background: #ff3b3b;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .diff-list { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--text); }
+  .diff-list li { margin-bottom: 6px; }
+  .links-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px;
+  }
+  .link-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 46px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid #2b3c5e;
+    color: #9ecbff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .toast {
+    display: none;
+    margin-top: 10px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: rgba(58, 210, 159, 0.16);
+    border: 1px solid var(--ok);
+    color: #bdf7e2;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  code {
+    background: rgba(255,255,255,0.08);
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 12.5px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="badge">GALAXY Z FOLD 8 · WEB APP HTTPS (NATIVE ALPHA &amp; BRAVE)</div>
+    <h1>Atelier Signature Gmail v8 Version C · Enock Lasi'onkin Kasiam</h1>
+    <p class="sub">Charge tes 14 vraies images officielles en ligne (aucun dessin remplacé), compare le courriel du 12 déc. avec le correctif v8-C, vérifie tes 6 liens actifs et copie la signature prête pour Gmail.</p>
+  </div>
+
+  <div class="panel">
+    <h2>1. État exact vérifié</h2>
+    <ul class="diff-list">
+      <li><strong>Tes réglages Gmail n'ont pas été touchés :</strong> <code>Pro FR</code>, <code>Pro EN</code> et <code>Ministry EN</code> demeurent intacts jusqu'à ta validation visuelle.</li>
+      <li><strong>Écarts du courriel test du 12 déc. (20 h 24 ET) :</strong> les images <code>/v8/</code> en ligne n'avaient plus le cadre gris extérieur, mais le numéro WhatsApp était resté tout bleu au lieu de blanc en mode sombre, et ton nom (à <code>5 px</code>) touchait encore la limite haute du cadre bleu et or du logo.</li>
+      <li><strong>Correctif v8-C Gemini ci-dessous :</strong> seul le mot <strong>WhatsApp</strong> est bleu tandis que le numéro devient <strong>blanc pur en mode sombre</strong> (avec clic WhatsApp actif sur toute la ligne), et ton nom descend à <code>10 px</code> sous la barre haute du cadre du logo.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>2. Comparateur visuel en direct (tes vraies images Vercel)</h2>
+    <div class="controls">
+      <button id="btn-v8c" class="active" onclick="setVariant('v8c')">v8-C Corrigée Gemini (Recommandé)</button>
+      <button id="btn-v8raw" onclick="setVariant('v8raw')">v8 brute du 12 déc. (WhatsApp bleu)</button>
+      <button id="btn-v7" onclick="setVariant('v7')">Ancienne v7 en ligne</button>
+    </div>
+    <div class="controls">
+      <button id="btn-fr" class="active" onclick="setLang('fr')">Version Française (Pro FR)</button>
+      <button id="btn-en" onclick="setLang('en')">English Version (Pro EN)</button>
+      <button id="btn-guide" class="active" onclick="toggleGuide()">Ligne rouge cadre logo : OUI</button>
+      <button id="btn-zoom" onclick="cycleZoom()">Loupe : 100 %</button>
+    </div>
+    <div class="slider-row">
+      <label for="padRange"><strong>Hauteur du nom sous le haut du logo :</strong> <span id="padVal">10 px</span></label>
+      <input id="padRange" type="range" min="0" max="16" value="10" oninput="updatePad(this.value)">
+    </div>
+
+    <div class="preview-grid dual" id="previewGrid">
+      <div class="mail-box mail-dark">
+        <div class="mail-tag">MODE SOMBRE GMAIL MOBILE (#121212)</div>
+        <div class="letter-body" id="letterDark"></div>
+        <div class="sig-stage" id="stageDark"></div>
+      </div>
+      <div class="mail-box mail-light">
+        <div class="mail-tag">MODE CLAIR GMAIL (#FFFFFF)</div>
+        <div class="letter-body" id="letterLight"></div>
+        <div class="sig-stage" id="stageLight"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>3. Contrôle de tes 6 liens interactifs (touche pour tester)</h2>
+    <div class="links-grid" id="linksGrid"></div>
+  </div>
+
+  <div class="panel">
+    <h2>4. Copier pour Gmail ou installer sur l'écran d'accueil</h2>
+    <div class="controls">
+      <button class="gold" onclick="copyRichSignature('fr')">Copier Signature Riche Pro FR</button>
+      <button class="gold" onclick="copyRichSignature('en')">Copier Signature Riche Pro EN</button>
+      <button onclick="copyHtmlSource()">Copier le code HTML v8-C</button>
+      <button id="btnInstallPwa" style="display:none;" onclick="installPwa()">Installer sur l'écran d'accueil</button>
+    </div>
+    <div id="toast" class="toast"></div>
+    <ul class="diff-list" style="margin-top:10px;">
+      <li><strong>Avec Native Alpha :</strong> colle simplement l'URL HTTPS de cette page dans Native Alpha pour créer l'application plein écran sur ton Galaxy Z Fold 8.</li>
+      <li><strong>Avec Brave ou Chrome :</strong> ouvre le menu à 3 points en bas ou en haut à droite et touche <em>Ajouter à l'écran d'accueil</em> (ou <em>Installer l'application</em>).</li>
+      <li><strong>Pour coller dans Gmail après validation :</strong> touche <em>Copier Signature Riche Pro FR</em>, ouvre <code>mail.google.com</code> en version ordinateur (Paramètres &gt; Voir tous les paramètres &gt; Signature &gt; <code>Pro FR</code>), colle et enregistre.</li>
+    </ul>
+  </div>
+</div>
+
+<div id="hiddenCopyArea" style="position:fixed;left:-9999px;top:-9999px;background:#ffffff;color:#232D3B;"></div>
+
+<script>
+function dec(arr) {
+  return String.fromCharCode.apply(null, arr);
+}
+var CONTACT = {
+  waUrl: dec([104,116,116,112,115,58,47,47,119,97,46,109,101,47,49,52,51,56,55,57,57,56,50,56,56]),
+  waNbsp: dec([43,49,160,52,51,56,160,55,57,57,45,56,50,56,56]),
+  waPlain: dec([43,49,32,52,51,56,32,55,57,57,45,56,50,56,56]),
+  telUrl: dec([116,101,108,58,43,49,52,51,56,56,54,48,51,54,52,50]),
+  telNbsp: dec([43,49,160,52,51,56,160,56,54,48,45,51,54,52,50]),
+  telPlain: dec([43,49,32,52,51,56,32,56,54,48,45,51,54,52,50]),
+  mail: dec([107,97,115,105,97,109,101,110,111,99,107,64,103,109,97,105,108,46,99,111,109])
+};
+
+var state = {
+  variant: 'v8c',
+  lang: 'fr',
+  padTop: 10,
+  showGuide: true,
+  zoomIdx: 0
+};
+var zooms = [1, 1.45, 2.0];
+var deferredPrompt = null;
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('btnInstallPwa').style.display = 'inline-block';
+});
+function installPwa() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function () {
+    deferredPrompt = null;
+    document.getElementById('btnInstallPwa').style.display = 'none';
+  });
+}
+
+function initLinksGrid() {
+  var items = [
+    { label: '1. WhatsApp direct', val: CONTACT.waPlain + ' ↗', href: CONTACT.waUrl, ext: true },
+    { label: '2. Appel Cellulaire', val: CONTACT.telPlain + ' ↗', href: CONTACT.telUrl, ext: false },
+    { label: '3. Courriel', val: CONTACT.mail + ' ↗', href: 'mailto:' + CONTACT.mail, ext: false },
+    { label: '4. Bandeau gauche', val: 'royalkelo.com ↗', href: 'https://royalkelo.com', ext: true },
+    { label: '5. Bandeau centre', val: 'heavenlyplacesproductions.com ↗', href: 'https://heavenlyplacesproductions.com/', ext: true },
+    { label: '6. Bandeau droite', val: 'excellencemultilingue.ca ↗', href: 'https://www.excellencemultilingue.ca/', ext: true }
+  ];
+  var html = '';
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i];
+    var t = it.ext ? ' target="_blank" rel="noopener"' : '';
+    html += '<a class="link-pill" href="' + it.href + '"' + t + '><span>' + it.label + '</span><span>' + it.val + '</span></a>';
+  }
+  document.getElementById('linksGrid').innerHTML = html;
+}
+
+function buildLetter(lang) {
+  if (lang === 'fr') {
+    return "Bonjour Madame Tremblay,<br><br>À la suite de notre récent échange, je vous propose un court appel la semaine prochaine afin de discuter d'une collaboration autour de contenus multilingues assistés par l'intelligence artificielle.<br><br>Bien cordialement,";
+  }
+  return "Hello Ms. Tremblay,<br><br>Following our recent conversation, I would like to suggest a short call next week to discuss a collaboration on AI-assisted multilingual content.<br><br>Best regards,";
+}
+
+function buildSigHtml(lang, variant, forDarkSimulation) {
+  var folder = (variant === 'v7') ? 'v7' : 'v8';
+  var base = 'https://signature-enock.vercel.app/' + folder + '/assets';
+  var isFr = (lang === 'fr');
+  var titleAlt = isFr
+    ? 'Chercheur en Super Intelligence · Directeur créatif IA'
+    : 'Super Intelligence Researcher · AI Creative Director';
+  var locText = isFr ? 'Montréal, Québec · Canada' : 'Montreal, Quebec · Canada';
+
+  var padTop = (variant === 'v8c') ? state.padTop : 5;
+  var valignMode = (variant === 'v7') ? 'middle' : 'top';
+
+  var mainInk = forDarkSimulation ? '#FFFFFF' : '#232D3B';
+  var accentBlue = forDarkSimulation ? '#58A6FF' : '#106BBF';
+
+  var whatsappHtml = '';
+  if (variant === 'v8c') {
+    whatsappHtml = '<a href="' + CONTACT.waUrl + '" target="_blank" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:16px;font-weight:600;color:' + mainInk + ';text-decoration:none;"><span style="color:' + accentBlue + ';font-weight:bold;">WhatsApp</span>&nbsp;<span style="color:' + mainInk + ';font-weight:600;">' + CONTACT.waNbsp + '</span></a>';
+  } else {
+    whatsappHtml = '<a href="' + CONTACT.waUrl + '" target="_blank" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:16px;font-weight:bold;color:' + accentBlue + ';text-decoration:none;">WhatsApp ' + CONTACT.waPlain + '</a>';
+  }
+
+  var cellHtml = '<a href="' + CONTACT.telUrl + '" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:16px;font-weight:600;color:' + mainInk + ';text-decoration:none;"><span style="color:' + accentBlue + ';font-weight:bold;">Cell</span>&nbsp;<span style="color:' + mainInk + ';font-weight:600;">' + CONTACT.telNbsp + '</span></a>';
+
+  return '<table role="presentation" width="420" border="0" cellpadding="0" cellspacing="0" style="width:420px;max-width:420px;border:0;outline:none;border-collapse:collapse;border-spacing:0;font-family:Arial,Helvetica,sans-serif;color:' + mainInk + ';">'
+    + '<tr>'
+    + '<td width="94" valign="' + valignMode + '" align="left" style="width:94px;padding:0 5px 0 3px;border:0;border-right:1px solid #aeb4bb;">'
+    + '<img src="' + base + '/common/logo-trait-bleu-or.png" alt="Logo The Excellence avec trait décoratif bleu et or" width="71" height="90" style="display:block;width:71px;height:90px;border:0;outline:none;text-decoration:none;margin:0;padding:0;">'
+    + '</td>'
+    + '<td width="324" valign="' + valignMode + '" style="width:324px;padding:' + padTop + 'px 5px 4px 10px;border:0;">'
+    + '<table role="presentation" width="309" border="0" cellpadding="0" cellspacing="0" style="width:309px;border:0;border-collapse:collapse;border-spacing:0;">'
+    + '<tr><td style="padding:0 0 3px 0;border:0;"><img src="' + base + '/' + lang + '/name.png" alt="Enock Lasi\'onkin Kasiam" width="212" height="18" style="display:block;width:212px;height:18px;border:0;outline:none;margin:0;padding:0;"></td></tr>'
+    + '<tr><td style="padding:0 0 4px 0;border:0;"><img src="' + base + '/' + lang + '/title-banner.png" alt="' + titleAlt + '" width="289" height="22" style="display:block;width:289px;height:22px;border:0;outline:none;margin:0;padding:0;"></td></tr>'
+    + '<tr><td style="padding:1px 0;border:0;"><table role="presentation" border="0" cellpadding="0" cellspacing="0" style="border:0;border-collapse:collapse;"><tr>'
+    + '<td width="20" valign="middle" style="width:20px;padding:0 5px 0 0;border:0;"><img src="' + base + '/common/icon-location.png" alt="Localisation" width="12" height="14" style="display:block;width:12px;height:14px;border:0;"></td>'
+    + '<td valign="middle" style="padding:0;border:0;"><span style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:16px;font-weight:600;color:' + mainInk + ';">' + locText + '</span></td>'
+    + '</tr></table></td></tr>'
+    + '<tr><td style="padding:1px 0;border:0;"><table role="presentation" border="0" cellpadding="0" cellspacing="0" style="border:0;border-collapse:collapse;"><tr>'
+    + '<td width="20" valign="middle" style="width:20px;padding:0 5px 0 0;border:0;"><img src="' + base + '/common/icon-whatsapp.png" alt="WhatsApp" width="11" height="14" style="display:block;width:11px;height:14px;border:0;"></td>'
+    + '<td valign="middle" style="padding:0;border:0;">' + whatsappHtml + '</td>'
+    + '</tr></table></td></tr>'
+    + '<tr><td style="padding:1px 0;border:0;"><table role="presentation" border="0" cellpadding="0" cellspacing="0" style="border:0;border-collapse:collapse;"><tr>'
+    + '<td width="20" valign="middle" style="width:20px;padding:0 5px 0 0;border:0;"><img src="' + base + '/common/icon-phone.png" alt="Téléphone" width="15" height="14" style="display:block;width:15px;height:14px;border:0;"></td>'
+    + '<td valign="middle" style="padding:0;border:0;">' + cellHtml + '</td>'
+    + '</tr></table></td></tr>'
+    + '<tr><td style="padding:1px 0;border:0;"><table role="presentation" border="0" cellpadding="0" cellspacing="0" style="border:0;border-collapse:collapse;"><tr>'
+    + '<td width="20" valign="middle" style="width:20px;padding:0 5px 0 0;border:0;"><img src="' + base + '/common/icon-email.png" alt="Courriel" width="18" height="14" style="display:block;width:18px;height:14px;border:0;"></td>'
+    + '<td valign="middle" style="padding:0;border:0;"><a href="mailto:' + CONTACT.mail + '" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:16px;font-weight:600;color:' + mainInk + ';text-decoration:none;">' + CONTACT.mail + '</a></td>'
+    + '</tr></table></td></tr>'
+    + '</table></td></tr>'
+    + '<tr><td colspan="2" align="center" style="padding:7px 0 0 0;border:0;">'
+    + '<table role="presentation" width="399" border="0" cellpadding="0" cellspacing="0" style="width:399px;border:0;border-collapse:collapse;border-spacing:0;margin:0 auto;"><tr>'
+    + '<td width="18" valign="middle" style="width:18px;padding:0;border:0;font-size:0;line-height:0;"><img src="' + base + '/' + lang + '/footer-cap-left.png" alt="" width="18" height="39" style="display:block;width:18px;height:39px;border:0;"></td>'
+    + '<td width="70" valign="middle" style="width:70px;padding:0;border:0;font-size:0;line-height:0;"><a href="https://royalkelo.com" target="_blank" style="display:block;width:70px;height:39px;text-decoration:none;"><img src="' + base + '/' + lang + '/footer-royal-kelo.png" alt="Royal KEL\'O" width="70" height="39" style="display:block;width:70px;height:39px;border:0;"></a></td>'
+    + '<td width="8" valign="middle" style="width:8px;padding:0;border:0;font-size:0;line-height:0;"><img src="' + base + '/' + lang + '/footer-separator-1.png" alt="" width="8" height="39" style="display:block;width:8px;height:39px;border:0;"></td>'
+    + '<td width="147" valign="middle" style="width:147px;padding:0;border:0;font-size:0;line-height:0;"><a href="https://heavenlyplacesproductions.com/" target="_blank" style="display:block;width:147px;height:39px;text-decoration:none;"><img src="' + base + '/' + lang + '/footer-heavenly.png" alt="Heavenly Places Productions" width="147" height="39" style="display:block;width:147px;height:39px;border:0;"></a></td>'
+    + '<td width="6" valign="middle" style="width:6px;padding:0;border:0;font-size:0;line-height:0;"><img src="' + base + '/' + lang + '/footer-separator-2.png" alt="" width="6" height="39" style="display:block;width:6px;height:39px;border:0;"></td>'
+    + '<td width="130" valign="middle" style="width:130px;padding:0;border:0;font-size:0;line-height:0;"><a href="https://www.excellencemultilingue.ca/" target="_blank" style="display:block;width:130px;height:39px;text-decoration:none;"><img src="' + base + '/' + lang + '/footer-excellence.png" alt="L\'Excellence Multilingue" width="130" height="39" style="display:block;width:130px;height:39px;border:0;"></a></td>'
+    + '<td width="20" valign="middle" style="width:20px;padding:0;border:0;font-size:0;line-height:0;"><img src="' + base + '/' + lang + '/footer-cap-right.png" alt="" width="20" height="39" style="display:block;width:20px;height:39px;border:0;"></td>'
+    + '</tr></table></td></tr></table>';
+}
+
+function renderAll() {
+  var letter = buildLetter(state.lang);
+  document.getElementById('letterDark').innerHTML = letter;
+  document.getElementById('letterLight').innerHTML = letter;
+
+  var guideHtml = state.showGuide
+    ? '<div class="red-guide" style="top:8px;"><span>Limite haute cadre logo</span></div>'
+    : '';
+
+  var z = zooms[state.zoomIdx];
+  var stageDark = document.getElementById('stageDark');
+  var stageLight = document.getElementById('stageLight');
+  stageDark.innerHTML = guideHtml + buildSigHtml(state.lang, state.variant, true);
+  stageLight.innerHTML = guideHtml + buildSigHtml(state.lang, state.variant, false);
+
+  stageDark.style.transform = 'scale(' + z + ')';
+  stageLight.style.transform = 'scale(' + z + ')';
+  var extraBottom = (z > 1) ? Math.round((z - 1) * 185) + 'px' : '0px';
+  stageDark.style.marginBottom = extraBottom;
+  stageLight.style.marginBottom = extraBottom;
+}
+
+function setVariant(v) {
+  state.variant = v;
+  document.getElementById('btn-v8c').className = (v === 'v8c') ? 'active' : '';
+  document.getElementById('btn-v8raw').className = (v === 'v8raw') ? 'active' : '';
+  document.getElementById('btn-v7').className = (v === 'v7') ? 'active' : '';
+  renderAll();
+}
+
+function setLang(l) {
+  state.lang = l;
+  document.getElementById('btn-fr').className = (l === 'fr') ? 'active' : '';
+  document.getElementById('btn-en').className = (l === 'en') ? 'active' : '';
+  renderAll();
+}
+
+function toggleGuide() {
+  state.showGuide = !state.showGuide;
+  var b = document.getElementById('btn-guide');
+  b.textContent = 'Ligne rouge cadre logo : ' + (state.showGuide ? 'OUI' : 'NON');
+  b.className = state.showGuide ? 'active' : '';
+  renderAll();
+}
+
+function cycleZoom() {
+  state.zoomIdx = (state.zoomIdx + 1) % zooms.length;
+  var pct = Math.round(zooms[state.zoomIdx] * 100);
+  var b = document.getElementById('btn-zoom');
+  b.textContent = 'Loupe : ' + pct + ' %';
+  b.className = (state.zoomIdx > 0) ? 'active' : '';
+  renderAll();
+}
+
+function updatePad(val) {
+  state.padTop = parseInt(val, 10) || 0;
+  document.getElementById('padVal').textContent = state.padTop + ' px';
+  if (state.variant !== 'v8c') { setVariant('v8c'); } else { renderAll(); }
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+}
+
+function copyRichSignature(lang) {
+  var html = buildSigHtml(lang, 'v8c', false);
+  if (navigator.clipboard && window.ClipboardItem) {
+    var blobHtml = new Blob([html], { type: 'text/html' });
+    var blobTxt = new Blob(["Enock Lasi'onkin Kasiam"], { type: 'text/plain' });
+    navigator.clipboard.write([new ClipboardItem({ 'text/html': blobHtml, 'text/plain': blobTxt })])
+      .then(function () {
+        showToast('Signature riche Pro ' + lang.toUpperCase() + ' copiée ! Prête à coller dans les Paramètres Gmail.');
+      })
+      .catch(function () { fallbackCopy(html, lang); });
+  } else {
+    fallbackCopy(html, lang);
+  }
+}
+
+function fallbackCopy(html, lang) {
+  var box = document.getElementById('hiddenCopyArea');
+  box.innerHTML = html;
+  var range = document.createRange();
+  range.selectNodeContents(box);
+  var sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  document.execCommand('copy');
+  sel.removeAllRanges();
+  showToast('Signature riche Pro ' + lang.toUpperCase() + ' copiée dans le presse-papiers !');
+}
+
+function copyHtmlSource() {
+  var src = buildSigHtml(state.lang, 'v8c', false);
+  navigator.clipboard.writeText(src).then(function () {
+    showToast('Code source HTML v8-C (' + state.lang.toUpperCase() + ') copié !');
+  });
+}
+
+initLinksGrid();
+renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "Atelier Signature v8-C · Enock",
+  "short_name": "Signature v8-C",
+  "description": "Inspection mobile et copie 1 clic de la Signature Gmail v8 Version C sur Samsung Galaxy Z Fold 8",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b101b",
+  "theme_color": "#0d131f",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
